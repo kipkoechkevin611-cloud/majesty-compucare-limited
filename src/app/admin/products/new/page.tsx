@@ -35,6 +35,7 @@ export default function NewProductPage() {
   const [categories, setCategories] = useState<any[]>([])
   const [imagePreviews, setImagePreviews] = useState<string[]>([])
   const [uploadError, setUploadError] = useState<string | null>(null)
+  const [submitError, setSubmitError] = useState<string | null>(null)
 
   const fetchCategories = async () => {
     try {
@@ -106,6 +107,7 @@ export default function NewProductPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setSubmitError(null)
     setLoading(true)
 
     try {
@@ -115,16 +117,17 @@ export default function NewProductPage() {
         body: JSON.stringify(formData),
       })
 
+      const data = await response.json()
+
       if (response.ok) {
         alert('Product created successfully!')
         router.push('/admin/products')
       } else {
-        const error = await response.json()
-        alert(error.error || 'Failed to create product')
+        setSubmitError(data.error || 'Failed to create product')
       }
     } catch (error) {
       console.error('Error creating product:', error)
-      alert('Failed to create product')
+      setSubmitError('Network error. Please check your connection and try again.')
     } finally {
       setLoading(false)
     }
@@ -571,6 +574,11 @@ export default function NewProductPage() {
                 <span>{loading ? 'Creating...' : 'Create Product'}</span>
               </button>
             </div>
+            {submitError && (
+              <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-700">
+                {submitError}
+              </div>
+            )}
           </form>
         </div>
       </main>

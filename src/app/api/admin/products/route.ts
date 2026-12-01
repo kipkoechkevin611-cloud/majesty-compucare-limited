@@ -111,6 +111,25 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // Validate images array if provided
+    if (body.images && !Array.isArray(body.images)) {
+      return NextResponse.json(
+        { error: 'Images must be an array of URLs' },
+        { status: 400 }
+      )
+    }
+
+    if (body.images && body.images.length > 0) {
+      for (const imgUrl of body.images) {
+        if (typeof imgUrl !== 'string' || !imgUrl.startsWith('http')) {
+          return NextResponse.json(
+            { error: 'Each image must be a valid URL' },
+            { status: 400 }
+          )
+        }
+      }
+    }
+
     const price = parseFloat(body.price)
     if (isNaN(price) || price < 0) {
       return NextResponse.json(
@@ -180,19 +199,27 @@ export async function POST(request: NextRequest) {
       },
     })
 
+    console.log('Product created successfully:', product.id, product.name)
     return NextResponse.json(product, { status: 201 })
   } catch (error: any) {
     console.error('Error creating product:', error)
 
-    if (error.code === 11000) {
+    if (error.code === 'P2002') {
       return NextResponse.json(
         { error: 'Product with this slug or SKU already exists' },
         { status: 409 }
       )
     }
 
+    if (error.code === 'P2025') {
+      return NextResponse.json(
+        { error: 'Category not found' },
+        { status: 400 }
+      )
+    }
+
     return NextResponse.json(
-      { error: 'Failed to create product' },
+      { error: error.message || 'Failed to create product' },
       { status: 500 }
     )
   }
