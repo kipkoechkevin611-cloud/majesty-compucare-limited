@@ -88,8 +88,11 @@ export async function POST(request: NextRequest) {
     
     const body = await request.json()
 
+    console.log('Product creation request body:', JSON.stringify(body, null, 2))
+
     // Validate required fields
     if (!body.name || !body.description || !body.price || !body.categoryId) {
+      console.error('Missing required fields:', { name: !!body.name, description: !!body.description, price: !!body.price, categoryId: !!body.categoryId })
       return NextResponse.json(
         { error: 'Missing required fields: name, description, price, categoryId' },
         { status: 400 }
@@ -171,6 +174,8 @@ export async function POST(request: NextRequest) {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)/g, '')
 
+    console.log('Attempting to create product with categoryId:', body.categoryId)
+
     const product = await prisma.product.create({
       data: {
         name: body.name,
@@ -203,6 +208,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(product, { status: 201 })
   } catch (error: any) {
     console.error('Error creating product:', error)
+    console.error('Error details:', {
+      message: error.message,
+      code: error.code,
+      meta: error.meta,
+      stack: error.stack
+    })
 
     if (error.code === 'P2002') {
       return NextResponse.json(
@@ -213,13 +224,20 @@ export async function POST(request: NextRequest) {
 
     if (error.code === 'P2025') {
       return NextResponse.json(
-        { error: 'Category not found' },
+        { error: 'Category not found. Please select a valid category.' },
+        { status: 400 }
+      )
+    }
+
+    if (error.code === 'P2003') {
+      return NextResponse.json(
+        { error: 'Foreign key constraint failed. Invalid category ID.' },
         { status: 400 }
       )
     }
 
     return NextResponse.json(
-      { error: error.message || 'Failed to create product' },
+      { error: error.message || 'Failed to create product', details: error.code ? `Code: ${error.code}` : undefined },
       { status: 500 }
     )
   }
