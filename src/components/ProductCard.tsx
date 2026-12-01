@@ -49,20 +49,6 @@ export default function ProductCard({
     ? Math.round((1 - product.salePrice! / originalPrice) * 100)
     : 0
 
-  const stockText =
-    product.stock > 10
-      ? 'In Stock'
-      : product.stock > 0
-        ? `Only ${product.stock} left`
-        : 'Out of Stock'
-
-  const stockColor =
-    product.stock > 10
-      ? 'text-green-600'
-      : product.stock > 0
-        ? 'text-yellow-600'
-        : 'text-red-600'
-
   const animationDelay = (index % 12) * 0.05
 
   const handleImageError = () => {
@@ -165,7 +151,6 @@ export default function ProductCard({
               </span>
             )}
           </div>
-          <p className={`text-xs font-semibold ${stockColor}`}>{stockText}</p>
         </div>
 
         {/* Buttons */}
