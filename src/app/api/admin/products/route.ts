@@ -6,13 +6,6 @@ import { prisma } from '@/lib/prisma'
 // GET /api/admin/products - List all products
 export async function GET(request: NextRequest) {
   try {
-    if (!prisma) {
-      return NextResponse.json(
-        { error: 'Database not configured' },
-        { status: 500 }
-      )
-    }
-
     const session = await getServerSession(authOptions)
     
     // Verify user is authenticated and has admin role
@@ -83,13 +76,6 @@ export async function GET(request: NextRequest) {
 // POST /api/admin/products - Create a new product
 export async function POST(request: NextRequest) {
   try {
-    if (!prisma) {
-      return NextResponse.json(
-        { error: 'Database not configured' },
-        { status: 500 }
-      )
-    }
-
     const session = await getServerSession(authOptions)
     
     // Verify user is authenticated and has admin role
